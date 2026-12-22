@@ -4,6 +4,8 @@ endif()
 
 set(the_description "Deep neural network module. It allows to load models from different frameworks and to make forward pass")
 
+ocv_option(OPENCV_DNN_DARKNET_ONLY "Register only layers supported by the restored Darknet importer" OFF)
+
 ocv_add_dispatched_file_force_all("layers/layers_common" AVX AVX2 AVX512_SKX RVV LASX NEON SVE)
 ocv_add_dispatched_file_force_all("int8layers/layers_common" AVX2 AVX512_SKX RVV LASX NEON)
 ocv_add_dispatched_file_force_all("layers/cpu_kernels/conv_block" AVX AVX2 NEON NEON_FP16)
@@ -103,6 +105,13 @@ endif()
 
 if(ANDROID)
   add_definitions(-DDISABLE_POSIX_MEMALIGN -DTH_DISABLE_HEAP_TRACKING)
+endif()
+
+if(OPENCV_DNN_DARKNET_ONLY)
+  if(WITH_PROTOBUF OR WITH_ONNXRUNTIME OR OPENCV_DNN_TFLITE)
+    message(FATAL_ERROR "OPENCV_DNN_DARKNET_ONLY requires Protobuf, ONNX Runtime, and TFLite to be disabled")
+  endif()
+  ocv_target_compile_definitions(${the_module} PRIVATE OPENCV_DNN_DARKNET_ONLY=1)
 endif()
 
 if(NOT BUILD_PROTOBUF)

@@ -1,0 +1,2 @@
+Restored from OpenCV 4.12.0: modules/dnn/src/darknet/{darknet_importer.cpp,darknet_io.cpp,darknet_io.hpp}.
+Original BSD and MIT notices are retained. The public Darknet overloads and generic readNet dispatch are restored in the 5.x namespace.

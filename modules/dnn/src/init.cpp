@@ -99,6 +99,28 @@ void initializeLayerFactory()
     registerCudaCommonExecs();
 #endif
 
+#ifdef OPENCV_DNN_DARKNET_ONLY
+    CV_DNN_REGISTER_LAYER_CLASS(Convolution, ConvolutionLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(BatchNorm, BatchNormLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(InnerProduct, InnerProductLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(ReLU, ReLULayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Swish, SwishLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Mish, MishLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Sigmoid, SigmoidLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(TanH, TanHLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Pooling, PoolingLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Slice, SliceLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Scale, ScaleLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Softmax, SoftmaxLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Concat, ConcatLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Identity, BlankLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Reorg, ReorgLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Permute, PermuteLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Region, RegionLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Eltwise, EltwiseLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Resize, ResizeLayer);
+    CV_DNN_REGISTER_LAYER_CLASS(Blank, BlankLayer);
+#else
     CV_DNN_REGISTER_LAYER_CLASS(If,             IfLayer);
     CV_DNN_REGISTER_LAYER_CLASS(Loop,           LoopLayer);
     CV_DNN_REGISTER_LAYER_CLASS(Scan,           ScanLayer);
@@ -338,6 +360,7 @@ void initializeLayerFactory()
     CV_DNN_REGISTER_LAYER_CLASS(PermuteInt8,      PermuteLayer);
     CV_DNN_REGISTER_LAYER_CLASS(ReorgInt8,        ReorgLayer);
     CV_DNN_REGISTER_LAYER_CLASS(ShuffleChannelInt8, ShuffleChannelLayer);
+#endif
 }
 
 CV__DNN_INLINE_NS_END

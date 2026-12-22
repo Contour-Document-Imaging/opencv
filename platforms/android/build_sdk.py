@@ -288,7 +288,7 @@ class Builder:
         execute(cmd)
         # full parallelism for C++ compilation tasks
         build_targets = ["opencv_modules"]
-        if do_install:
+        if do_install and str(cmake_vars['BUILD_TESTS']).upper() in ('1', 'ON', 'YES', 'TRUE', 'Y'):
             build_targets.append("opencv_tests")
         execute([self.ninja_path, *build_targets])
         # limit parallelism for building samples (avoid huge memory consumption)

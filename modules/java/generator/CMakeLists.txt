@@ -93,7 +93,8 @@ ${opencv_preprocessor_defs}
   \"files_remap\": [
 ${__remap_config}
   ],
-  \"support_cleaners\": ${opencv_supported_cleaners}
+  \"support_cleaners\": ${opencv_supported_cleaners},
+  \"function_filter\": \"${OPENCV_JAVA_FUNCTIONS_FILE}\"
 }
 ")
 if(EXISTS "${CONFIG_FILE}")

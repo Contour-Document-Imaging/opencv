@@ -108,6 +108,7 @@ ManualFuncs = {}
 
 # { class : { func : { arg_name : {"ctype" : ctype, "attrib" : [attrib]} } } }
 func_arg_fix = {}
+function_allowlist = {}
 
 def read_contents(fname):
     with open(fname, 'r') as f:
@@ -579,6 +580,8 @@ class JavaWrapperGenerator(object):
     def add_func(self, decl):
         fi = FuncInfo(decl, namespaces=self.namespaces)
         classname = fi.classname or self.Module
+        if self.module in function_allowlist and fi.jname not in function_allowlist[self.module].get(classname, []):
+            return
         class_symbol_id = classname if self.isWrapped(classname) else fi.classpath.replace('.', '_') #('.'.join([fi.namespace, fi.classpath])[3:])
         if classname in class_ignore_list:
             logging.info('ignored: %s', fi)
@@ -1479,6 +1482,10 @@ if __name__ == "__main__":
     FILES_REMAP = { os.path.realpath(os.path.join(ROOT_DIR, f['src'])): f['target'] for f in config['files_remap'] }
     logging.info("\nRemapped configured files (%d):\n%s", len(FILES_REMAP), pformat(FILES_REMAP))
 
+    if config.get('function_filter'):
+        with open(config['function_filter']) as f:
+            function_allowlist = json.load(f)
+
     USE_CLEANERS = config['support_cleaners']
     if (USE_CLEANERS):
         logging.info("\nUse Java 9+ cleaners\n")
@@ -1553,6 +1560,10 @@ if __name__ == "__main__":
             missing_consts.update(gen_type_dict.get("missing_consts", {}))
             type_dict.update(gen_type_dict.get("type_dict", {}))
             ManualFuncs.update(gen_type_dict.get("ManualFuncs", {}))
+            if module in function_allowlist:
+                for name, funcs in gen_type_dict.get("ManualFuncs", {}).items():
+                    allowed = function_allowlist[module].get(name, [])
+                    ManualFuncs[name] = {key: value for key, value in funcs.items() if key in allowed}
             func_arg_fix.update(gen_type_dict.get("func_arg_fix", {}))
             namespaces_dict.update(gen_type_dict.get("namespaces_dict", {}))
             if 'module_j_code' in gen_type_dict:

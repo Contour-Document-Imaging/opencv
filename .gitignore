@@ -22,6 +22,7 @@ bin/
 *.log
 *.tlog
 build*
+!/build_custom_opencv.sh
 node_modules
 CMakeSettings.json
 xcuserdata/
