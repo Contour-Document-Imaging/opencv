@@ -59,6 +59,32 @@ TEST(Test_YOLO, read_yolov4_onnx)
     ASSERT_FALSE(net.empty());
 }
 
+TEST(Test_Darknet, read_cfg_and_weights)
+{
+    // One convolutional layer and one YOLO output, with zero-initialized weights.
+    const String cfg =
+        "[net]\nwidth=2\nheight=2\nchannels=3\n"
+        "[convolutional]\nfilters=6\nsize=1\nstride=1\nactivation=linear\n"
+        "[yolo]\nmask=0\nanchors=1,1\nclasses=1\nnum=1\n";
+    const std::vector<uchar> config(cfg.begin(), cfg.end());
+    // Darknet 0.2 header (3 int32 version fields and a uint64 seen count),
+    // followed by six biases and 6*3 convolution weights.
+    std::vector<uchar> weights(20 + (6 + 6*3)*sizeof(float), 0);
+    weights[4] = 2;
+    Net net = readNetFromDarknet(config, weights);
+    ASSERT_FALSE(net.empty());
+    const int sizes[] = {1, 3, 2, 2};
+    net.setInput(Mat::zeros(4, sizes, CV_32F));
+    const Mat output = net.forward();
+    ASSERT_EQ(4, output.rows);
+    ASSERT_EQ(6, output.cols);
+    EXPECT_NEAR(0.5f, output.at<float>(0, 4), 1e-6f);
+    EXPECT_NEAR(0.25f, output.at<float>(0, 5), 1e-6f);
+    EXPECT_FALSE(readNet("darknet", weights, config).empty());
+    weights.pop_back();
+    EXPECT_THROW(readNetFromDarknet(config, weights), cv::Exception);
+}
+
 class Test_YOLO_nets : public DNNTestLayer
 {
 public:

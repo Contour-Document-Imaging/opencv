@@ -250,11 +250,16 @@ class Builder:
 
         return args
 
+   
     def getBuildCommand(self, arch, target):
 
         buildcmd = [
             "xcodebuild",
         ]
+
+        # Use one build job by default to avoid parallel build failures.
+        # Override using OPENCV_BUILD_JOBS environment variable.
+        build_jobs = os.environ.get("OPENCV_BUILD_JOBS", "1")
 
         buildcmd += [
             "IPHONEOS_DEPLOYMENT_TARGET=" + os.environ['IPHONEOS_DEPLOYMENT_TARGET'],
@@ -262,7 +267,7 @@ class Builder:
             "-sdk", target.lower(),
             "-configuration", self.getConfiguration(),
             "-parallelizeTargets",
-            "-jobs", str(multiprocessing.cpu_count()),
+            "-jobs", build_jobs,
         ]
 
         return buildcmd
@@ -332,6 +337,8 @@ class Builder:
                 cmakecmd.append("-DCPU_BASELINE=DETECT")
                 cmakecmd.append("-DCMAKE_CROSSCOMPILING=ON")
                 cmakecmd.append("-DOPENCV_WORKAROUND_CMAKE_20989=ON")
+        if arch == "arm64" and target.lower() in ("iphoneos", "iphonesimulator"):
+            cmakecmd.append("-DCPU_BASELINE_DISABLE=NEON_FP16")
 
         cmakecmd.append(dir)
         cmakecmd.extend(cmakeargs)
